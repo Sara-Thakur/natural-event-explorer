@@ -1,0 +1,6 @@
+{
+  "name": "Skylight Weather",
+  "description": "A clean fullstack weather explorer built with Express, React, Node.js, and the Open-Meteo public weather API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
