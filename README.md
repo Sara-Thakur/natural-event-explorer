@@ -1,5 +1,7 @@
 # Natural Events Explorer
 
+🌐 **Live Demo:** [View on Render](https://natural-events-explorer.onrender.com)
+
 A full-stack natural event explorer built on a MERN-style architecture (MongoDB / Mongoose, Express, React, Node.js) with a light-themed interface, interactive 3D Earth canvas, and animated 2D telemetry charts.
 
 ## Choice of Public API
