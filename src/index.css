@@ -1,21 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, Cambria, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    background-color: #090E14;
+    color: #F1ECE1;
+    color-scheme: dark;
   }
 
   h1,
-  h2,
-  h3 {
+  h2 {
     font-family: var(--font-display);
     text-wrap: balance;
   }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #5BB5D0;
+    outline-offset: 2px;
+  }
+}
+
+.atlas-grid-backdrop {
+  background-image:
+    linear-gradient(to right, rgba(162, 198, 210, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(162, 198, 210, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
 }

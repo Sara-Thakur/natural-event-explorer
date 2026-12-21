@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import path from 'path';
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { createServer as createViteServer } from 'vite';
-import { fetchNaturalEvents } from './server/eonetService.ts';
+import { fetchNaturalEvents, warmDefaultEvents } from './server/eonetService.ts';
 import {
   addWatchlistItem,
   getWatchlist,
@@ -40,7 +40,10 @@ function parseWatchlistBody(body: unknown): WatchlistItem | null {
     !title ||
     title.length > 200 ||
     !categoryId ||
+    categoryId.length > 60 ||
     !categoryTitle ||
+    categoryTitle.length > 80 ||
+    Number.isNaN(Date.parse(date)) ||
     !Number.isFinite(latitude) ||
     !Number.isFinite(longitude) ||
     latitude < -90 ||
@@ -60,25 +63,54 @@ async function startServer() {
 
   app.use(express.json({ limit: '100kb' }));
 
+  app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof SyntaxError && err.status === 400 && err.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Malformed JSON request body.' });
+      return;
+    }
+    next(err);
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, storage: storageMode });
   });
 
   app.get('/api/events', async (req, res) => {
-    const rawStatus = typeof req.query.status === 'string' ? req.query.status : 'open';
-    const status =
-      rawStatus === 'closed' || rawStatus === 'all' ? rawStatus : 'open';
+    const rawStatus = typeof req.query.status === 'string' ? req.query.status.trim() : 'open';
+    if (rawStatus !== 'open' && rawStatus !== 'closed' && rawStatus !== 'all') {
+      res.status(400).json({ error: 'Status must be one of: open, closed, all.' });
+      return;
+    }
 
     const rawCategory =
       typeof req.query.category === 'string' ? req.query.category.trim() : 'all';
-    const category = /^[a-zA-Z0-9_-]{1,40}$/.test(rawCategory) ? rawCategory : 'all';
+    if (!/^[a-zA-Z0-9_-]{1,40}$/.test(rawCategory)) {
+      res.status(400).json({ error: 'Invalid category filter.' });
+      return;
+    }
 
-    const rawLimit = Number(req.query.limit);
-    const limit = Number.isFinite(rawLimit) ? rawLimit : 36;
+    const rawLimit = req.query.limit !== undefined ? Number(req.query.limit) : 36;
+    if (!Number.isFinite(rawLimit) || rawLimit < 1 || rawLimit > 60) {
+      res.status(400).json({ error: 'Limit must be a number between 1 and 60.' });
+      return;
+    }
+
+    const forceRefresh = req.query.refresh === 'true' || req.query.refresh === '1';
 
     try {
-      const events = await fetchNaturalEvents({ status, category, limit });
-      res.json({ events, storage: storageMode });
+      const result = await fetchNaturalEvents({
+        status: rawStatus,
+        category: rawCategory,
+        limit: rawLimit,
+        forceRefresh,
+      });
+      res.json({
+        events: result.events,
+        fetchedAt: result.fetchedAt,
+        cached: result.cached,
+        stale: result.stale,
+        storage: storageMode,
+      });
     } catch (error) {
       const message =
         error instanceof Error
@@ -130,6 +162,10 @@ async function startServer() {
     }
   });
 
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -146,6 +182,7 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Natural Events Explorer server listening on http://localhost:${PORT} (${storageMode} store)`);
+    void warmDefaultEvents();
   });
 }
 
