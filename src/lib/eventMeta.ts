@@ -12,22 +12,24 @@ import {
 export interface CategoryStyle {
   Icon: LucideIcon;
   hex: string;
+  inkHex: string;
   textClass: string;
 }
 
 const CATEGORY_MAP: Record<string, CategoryStyle> = {
-  severeStorms: { Icon: CloudLightning, hex: '#5BB5E5', textClass: 'text-[#6CC4F2]' },
-  wildfires: { Icon: Flame, hex: '#F08A54', textClass: 'text-[#F59A69]' },
-  volcanoes: { Icon: Mountain, hex: '#EA6D6B', textClass: 'text-[#F2817F]' },
-  seaLakeIce: { Icon: Snowflake, hex: '#5AC8D4', textClass: 'text-[#6ED4DE]' },
-  floods: { Icon: Droplets, hex: '#6EA2F0', textClass: 'text-[#84B3F7]' },
-  dustHaze: { Icon: Wind, hex: '#E0B05B', textClass: 'text-[#E8BD70]' },
+  severeStorms: { Icon: CloudLightning, hex: '#b9e2df', inkHex: '#1f5e5b', textClass: 'text-[#1f5e5b]' },
+  wildfires: { Icon: Flame, hex: '#f0b865', inkHex: '#9e5b10', textClass: 'text-[#9e5b10]' },
+  volcanoes: { Icon: Mountain, hex: '#df6f6f', inkHex: '#9e2a2b', textClass: 'text-[#9e2a2b]' },
+  seaLakeIce: { Icon: Snowflake, hex: '#f6f1e7', inkHex: '#316a6e', textClass: 'text-[#316a6e]' },
+  floods: { Icon: Droplets, hex: '#7abfb8', inkHex: '#1d5652', textClass: 'text-[#1d5652]' },
+  dustHaze: { Icon: Wind, hex: '#d9be83', inkHex: '#735822', textClass: 'text-[#735822]' },
 };
 
 const DEFAULT_STYLE: CategoryStyle = {
   Icon: Globe,
-  hex: '#B5C0CC',
-  textClass: 'text-[#C4CED9]',
+  hex: '#b3aa99',
+  inkHex: '#595348',
+  textClass: 'text-[#595348]',
 };
 
 export function getCategoryStyle(categoryId: string): CategoryStyle {
